@@ -14,9 +14,12 @@ create table if not exists public.rosco_scores (
   sort_correct smallint generated always as (
     case when not completed then correct else null end
   ) stored,
-  constraint rosco_scores_counts_sum check (correct + errors + pending = 25),
-  constraint rosco_scores_completed check (not completed or correct = 25)
+  constraint rosco_scores_counts_sum check (correct + errors + pending = 25)
 );
+
+-- Compatibilidad con el primer setup.sql, que exigía 25/25 para marcar completado.
+alter table public.rosco_scores
+  drop constraint if exists rosco_scores_completed;
 
 create index if not exists rosco_scores_ranking_idx
   on public.rosco_scores (completed desc, sort_seconds asc, sort_correct desc, errors asc, played_at asc);
@@ -37,7 +40,6 @@ create policy "Anyone can submit a rosco score"
     and errors between 0 and 25
     and pending between 0 and 25
     and correct + errors + pending = 25
-    and (not completed or correct = 25)
   );
 
 grant select on public.rosco_scores to anon;

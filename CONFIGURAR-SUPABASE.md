@@ -9,7 +9,7 @@ El juego funciona como sitio estático en Vercel y usa Supabase para guardar una
 3. Copia y ejecuta el contenido de [`supabase/setup.sql`](supabase/setup.sql).
 4. En **Project Settings → API** copia la **Project URL** y la clave pública **anon / publishable**. No uses `service_role` ni una clave secreta en el navegador.
 
-La tabla permite leer la clasificación y añadir resultados. RLS y las restricciones SQL impiden modificar o borrar resultados desde el cliente y descartan valores fuera de rango.
+La tabla permite leer la clasificación y añadir resultados. RLS y las restricciones SQL impiden modificar o borrar resultados desde el cliente y descartan valores fuera de rango. Si ya ejecutaste una versión anterior de este SQL, vuelve a ejecutarlo: elimina la regla que rechazaba los roscos terminados con algún fallo.
 
 ## 2. Conectar el juego
 
