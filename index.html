@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>El Rosco Minero · Meatzaldea</title>
+  <meta name="description" content="25 letras, 10 minutos y la historia minera de Meatzaldea. Completa el rosco y compara tu resultado con tus amigos.">
+  <meta name="theme-color" content="#0d1517">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:title" content="El Rosco Minero · Meatzaldea">
+  <meta property="og:description" content="25 letras, 10 minutos. ¿Cuántas sacas tú?">
+  <meta property="og:image" content="/assets/img/compartir.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/img/icono.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/img/icono-180.png">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="preload" href="assets/fonts/barlow-semi-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/img/logo.webp" as="image" type="image/webp">
+  <link rel="stylesheet" href="css/styles.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+
+  <!-- Fondos: uno por pantalla, se cruzan con un fundido -->
+  <div class="backdrops" aria-hidden="true">
+    <div class="backdrop backdrop--lago is-visible" data-backdrop="lago"></div>
+    <div class="backdrop backdrop--mina" data-backdrop="mina"></div>
+    <div class="backdrop backdrop--cantera" data-backdrop="cantera"></div>
+    <div class="backdrop backdrop--panorama" data-backdrop="panorama"></div>
+  </div>
+
+  <main class="app">
+
+    <!-- ============ PORTADA ============ -->
+    <section class="screen menu" data-screen="menu" aria-labelledby="menu-title">
+      <h1 class="logo" id="menu-title">
+        <span class="logo__swing">
+          <img class="logo__img" src="assets/img/logo.webp" width="750" height="646" alt="El Rosco Minero, Meatzaldea">
+          <span class="logo__lamp" aria-hidden="true"></span>
+        </span>
+      </h1>
+
+      <form class="console" id="menu-form" novalidate>
+        <p class="console__notice" id="nick-notice" role="alert"></p>
+        <div class="nick">
+          <svg class="nick__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.2"/><path d="M3.8 20.4c.8-4.6 4-6.8 8.2-6.8s7.400 2.200 8.200 6.800z"/></svg>
+          <label class="sr-only" for="nick">Tu nick</label>
+          <input class="nick__input" id="nick" name="nick" type="text" maxlength="24" placeholder="Introduce tu nick"
+                 autocomplete="nickname" autocapitalize="words" spellcheck="false" enterkeyhint="go" aria-describedby="nick-notice">
+        </div>
+        <div class="console__buttons">
+          <button class="btn btn--play" type="submit">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.500v17l15-8.500z"/></svg>
+            <span>Jugar</span>
+          </button>
+          <button class="btn btn--iron" type="button" data-go="howto">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.200 5.400C9 3.900 6 3.500 2.500 3.800v14.600c3.500-.3 6.500.1 8.700 1.600zM12.800 5.400c2.200-1.500 5.200-1.900 8.700-1.600v14.600c-3.500-.3-6.500.1-8.700 1.600z"/></svg>
+            <span>Cómo se juega</span>
+          </button>
+          <button class="btn btn--iron" type="button" data-go="leaderboard">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v2h4v3.500c0 2.600-1.900 4.300-4.500 4.500a5 5 0 0 1-3.300 2.700V18H17v3H7v-3h3.800v-2.300A5 5 0 0 1 7.500 13C4.900 12.800 3 11.100 3 8.500V5h4zm0 4H5v1.500c0 1.300.8 2.200 2 2.400zm10 0v3.900c1.200-.2 2-1.100 2-2.400V7z"/></svg>
+            <span>Clasificación</span>
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ============ PARTIDA ============ -->
+    <section class="screen game" data-screen="game" aria-label="Partida" hidden>
+      <button class="tool tool--quit" type="button" id="quit" aria-label="Abandonar la partida">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
+      </button>
+
+      <div class="brand">
+        <img src="assets/img/logo.webp" width="750" height="646" alt="" loading="lazy">
+      </div>
+
+      <div class="who">
+        <span class="who__label">Geocacher</span>
+        <span class="who__nick" id="game-nick"></span>
+      </div>
+
+      <dl class="counters">
+        <div class="counter counter--ok"><dt>Aciertos</dt><dd id="count-ok">0</dd></div>
+        <div class="counter counter--ko"><dt>Fallos</dt><dd id="count-ko">0</dd></div>
+        <div class="counter counter--todo"><dt>Pendientes</dt><dd id="count-todo">25</dd></div>
+      </dl>
+
+      <div class="clock" id="clock" role="timer" aria-label="Tiempo restante">
+        <span class="clock__label">Tiempo</span>
+        <span class="clock__value" id="clock-value">10:00</span>
+      </div>
+
+      <div class="ring-area">
+        <div class="ring" id="ring">
+          <div class="ring__disc" aria-hidden="true"><span class="ring__beam" id="beam"></span></div>
+          <div class="ring__band" aria-hidden="true"></div>
+          <div class="ring__bulbs" id="bulbs" aria-hidden="true"></div>
+          <ol class="ring__letters" id="letters" aria-label="Letras del rosco"></ol>
+
+          <form class="card" id="card" novalidate autocomplete="off">
+            <p class="card__head"><span class="card__mode" id="mode">Empieza por</span> <span class="card__letter" id="letter">A</span></p>
+            <p class="card__clue" id="clue" aria-live="polite"></p>
+            <div class="field" id="field">
+              <label class="sr-only" for="answer">Tu respuesta</label>
+              <input class="field__input" id="answer" type="text" maxlength="32" placeholder="Escribe la respuesta"
+                     autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="done">
+              <span class="field__display" id="display" aria-hidden="true"></span>
+            </div>
+            <p class="card__feedback" id="feedback" role="status"></p>
+          </form>
+          <p class="countdown" id="countdown" aria-hidden="true"></p>
+        </div>
+      </div>
+
+      <div class="keyboard" id="keyboard" role="group" aria-label="Teclado"></div>
+
+      <div class="actions">
+        <button class="btn btn--teal" type="button" id="pass"><kbd>Tab</kbd><span>Pasapalabra</span></button>
+        <button class="btn btn--rust" type="button" id="submit"><kbd>Enter</kbd><span>Comprobar</span></button>
+      </div>
+    </section>
+
+    <!-- ============ CÓMO SE JUEGA ============ -->
+    <section class="screen screen--panel" data-screen="howto" aria-labelledby="howto-title" hidden>
+      <div class="panel">
+        <p class="panel__kicker">Meatzaldea / El Rosco Minero</p>
+        <h2 class="panel__title" id="howto-title">Cómo se juega</h2>
+        <ul class="rules">
+          <li>Hay 25 letras en el rosco y 10 minutos para completarlo.</li>
+          <li>Algunas respuestas empiezan por la letra y otras la contienen.</li>
+          <li>No importan las tildes ni las mayúsculas.</li>
+          <li>Los fallos cuentan, pero no terminan la partida: verás la respuesta correcta.</li>
+          <li>Puedes pasar palabra y volver a ella en la siguiente vuelta.</li>
+          <li>La partida termina al responder todas las letras o al agotarse el tiempo.</li>
+        </ul>
+        <ul class="legend" aria-label="Colores del rosco">
+          <li><i class="legend__dot legend__dot--todo"></i>Pendiente</li>
+          <li><i class="legend__dot legend__dot--ok"></i>Acierto</li>
+          <li><i class="legend__dot legend__dot--ko"></i>Fallo</li>
+        </ul>
+        <div class="controls">
+          <h3 class="panel__subtitle">Con teclado de ordenador</h3>
+          <dl class="controls__list">
+            <div><dt><kbd>Enter</kbd></dt><dd>Comprobar la respuesta (vacío = pasapalabra)</dd></div>
+            <div><dt><kbd>Tab</kbd></dt><dd>Pasapalabra</dd></div>
+            <div><dt><kbd>Esc</kbd></dt><dd>Volver</dd></div>
+          </dl>
+        </div>
+        <div class="panel__buttons">
+          <button class="btn btn--rust" type="button" data-go="menu"><span>Volver</span></button>
+        </div>
+        <p class="panel__note">Un juego de geocaching inspirado en la historia minera de Meatzaldea.</p>
+      </div>
+    </section>
+
+    <!-- ============ CLASIFICACIÓN ============ -->
+    <section class="screen screen--panel" data-screen="leaderboard" aria-labelledby="board-title" hidden>
+      <div class="panel panel--wide">
+        <h2 class="panel__title" id="board-title">Clasificación</h2>
+        <p class="panel__kicker">Top 10 · primero los roscos completados por tiempo; después, por aciertos</p>
+        <table class="board" id="board">
+          <thead>
+            <tr>
+              <th scope="col">#</th>
+              <th scope="col">Nick</th>
+              <th scope="col" class="board__extra">Fecha</th>
+              <th scope="col" class="board__extra">Resultado</th>
+              <th scope="col">Tiempo</th>
+              <th scope="col">Aciertos</th>
+              <th scope="col">Fallos</th>
+            </tr>
+          </thead>
+          <tbody id="board-body"></tbody>
+        </table>
+        <p class="board__empty" id="board-empty" hidden>Todavía no hay partidas guardadas. ¡Sé el primero en completar el rosco!</p>
+        <p class="panel__note" id="board-status" role="status" aria-live="polite"></p>
+        <div class="panel__buttons">
+          <button class="btn btn--rust" type="button" data-go="menu"><span>Volver</span></button>
+        </div>
+        <p class="panel__note">Los resultados compartidos muestran el apodo que eligió cada jugador.</p>
+      </div>
+    </section>
+
+    <!-- ============ RESULTADOS ============ -->
+    <section class="screen screen--panel" data-screen="results" aria-labelledby="results-title" hidden>
+      <div class="panel">
+        <h2 class="panel__title panel__title--center" id="results-title"></h2>
+        <p class="results__nick" id="results-nick"></p>
+        <p class="results__reason" id="results-reason"></p>
+        <dl class="metrics">
+          <div class="metric metric--time"><dt>Tiempo</dt><dd id="res-time"></dd></div>
+          <div class="metric metric--ok"><dt>Aciertos</dt><dd id="res-ok"></dd></div>
+          <div class="metric metric--ko"><dt>Fallos</dt><dd id="res-ko"></dd></div>
+          <div class="metric metric--todo"><dt>Pendientes</dt><dd id="res-todo"></dd></div>
+        </dl>
+        <div class="review">
+          <div class="review__letters" id="review-letters" role="group" aria-label="Repaso letra a letra"></div>
+          <p class="review__detail" id="review-detail" aria-live="polite">Toca una letra para ver su pregunta y su respuesta.</p>
+        </div>
+        <div class="panel__buttons panel__buttons--center">
+          <button class="btn btn--rust" type="button" data-go="game"><span>Jugar otra vez</span></button>
+          <button class="btn btn--teal" type="button" id="share"><span>Compartir</span></button>
+          <button class="btn btn--iron" type="button" data-go="leaderboard"><span>Clasificación</span></button>
+          <button class="btn btn--iron" type="button" data-go="menu"><span>Portada</span></button>
+        </div>
+        <p class="panel__note" id="results-saved"></p>
+      </div>
+    </section>
+
+    <!-- ============ ROSCO PERFECTO ============ -->
+    <section class="screen screen--panel" data-screen="victory" aria-labelledby="victory-title" hidden>
+      <div class="panel panel--victory">
+        <p class="panel__kicker">Rosco perfecto · Homenaje a los mineros</p>
+        <h2 class="victory__title" id="victory-title">¡Gora Meatzaldea!</h2>
+        <p class="victory__text">Un rosco por la memoria y el legado de las gentes mineras de Meatzaldea.</p>
+        <p class="victory__stats" id="victory-stats"></p>
+        <div class="panel__buttons panel__buttons--center">
+          <button class="btn btn--rust" type="button" data-go="results"><span>Continuar</span></button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <button class="tool tool--sound" type="button" id="sound" aria-label="Sonido" aria-pressed="true">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path class="tool__solid" d="M3 9v6h4l5 4.500v-15L7 9z"/>
+      <path class="tool__on" d="M15.500 8.500a5 5 0 0 1 0 7M18.300 5.700a9 9 0 0 1 0 12.600"/>
+      <path class="tool__off" d="M16 9.500l5 5M21 9.500l-5 5"/>
+    </svg>
+  </button>
+
+  <dialog class="dialog" id="quit-dialog" aria-labelledby="quit-title">
+    <h2 class="dialog__title" id="quit-title">¿Abandonar la partida?</h2>
+    <p class="dialog__text">El reloj sigue corriendo. Si sales, esta partida no se guarda.</p>
+    <div class="dialog__buttons">
+      <button class="btn btn--rust" type="button" id="quit-stay"><span>Seguir jugando</span></button>
+      <button class="btn btn--iron" type="button" id="quit-leave"><span>Abandonar</span></button>
+    </div>
+  </dialog>
+
+  <canvas class="effects" id="effects" aria-hidden="true"></canvas>
+  <div class="curtain" id="curtain" aria-hidden="true"></div>
+  <p class="toast" id="toast" role="status"></p>
+  <noscript><p class="noscript">El Rosco Minero necesita JavaScript para funcionar.</p></noscript>
+</body>
+</html>
