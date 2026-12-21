@@ -7,6 +7,7 @@ import * as ring from './ring.js';
 import { buildKeyboard } from './keyboard.js';
 import { sparks } from './effects.js';
 import { play, buzz } from './sound.js';
+import { startGameMusic, stopMusic } from './music.js';
 
 const MATCH_SECONDS = 600;
 const MAX_LENGTH = 32;
@@ -80,6 +81,7 @@ export async function begin() {
   ring.toggle('is-counting', false);
   phase = 'playing';
   deadline = Date.now() + MATCH_SECONDS * 1000;
+  startGameMusic();
   lastSecond = MATCH_SECONDS;
   clockTimer = setInterval(updateClock, 200);
   showQuestion();
@@ -89,6 +91,7 @@ export function stop() {
   session += 1;
   phase = 'idle';
   clearInterval(clockTimer);
+  stopMusic();
 }
 
 async function finish(completed, reason) {

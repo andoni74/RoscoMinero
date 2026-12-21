@@ -4,6 +4,7 @@ import { QUESTIONS } from './questions.js';
 import { formatTime, saveScore, topScores } from './scores.js';
 import { load, store } from './storage.js';
 import { unlock, play, isEnabled, setEnabled } from './sound.js';
+import { setMusicScreen, unlockMusic, setMusicEnabled } from './music.js';
 import { confetti } from './effects.js';
 import * as game from './game.js';
 
@@ -43,6 +44,7 @@ async function show(name) {
   });
   document.body.dataset.current = name;
   current = name;
+  setMusicScreen(name);
   curtain.classList.remove('is-closed');
   changing = false;
   AFTER[name]?.();
@@ -287,10 +289,14 @@ paintSound();
 soundButton.addEventListener('pointerdown', (event) => event.preventDefault());
 soundButton.addEventListener('click', () => {
   setEnabled(!isEnabled());
+  setMusicEnabled(isEnabled());
   paintSound();
   play('correct');
 });
-['pointerdown', 'pointerup', 'keydown'].forEach((name) => document.addEventListener(name, unlock, { passive: true }));
+['pointerdown', 'pointerup', 'keydown'].forEach((name) => document.addEventListener(name, () => {
+  unlock();
+  unlockMusic();
+}, { passive: true }));
 
 let toastTimer = 0;
 function toast(message) {
@@ -303,6 +309,8 @@ function toast(message) {
 // ---------------------------------------------------------------- Arranque
 
 document.body.dataset.current = 'menu';
+setMusicEnabled(isEnabled());
+setMusicScreen('menu');
 focusMenu();
 // Con la portada ya pintada, se adelantan los demás fondos para que no parpadeen.
 window.addEventListener('load', () => setTimeout(() => {
