@@ -61,7 +61,7 @@ function start(name) {
   playNext();
 }
 
-/** En pantalla, el navegador solo permite empezar sonido tras una acción del jugador. */
+/** Reintenta el audio dentro de una acción del jugador y prepara las pistas de la partida. */
 export function unlockMusic() {
   unlocked = true;
   if (!prepared) {
@@ -72,6 +72,12 @@ export function unlockMusic() {
     }
   }
   if (wanted === 'menu') start('menu');
+}
+
+/** Prueba la reproducción automática al cargar; el navegador puede bloquearla. */
+export function tryAutoplayMusic() {
+  unlocked = true;
+  start(wanted || 'menu');
 }
 
 export function setMusicScreen(name) {

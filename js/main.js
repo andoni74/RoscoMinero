@@ -4,7 +4,7 @@ import { QUESTIONS } from './questions.js';
 import { formatTime, saveScore, topScores } from './scores.js';
 import { load, store } from './storage.js';
 import { unlock, play, isEnabled, setEnabled } from './sound.js';
-import { setMusicScreen, unlockMusic, setMusicEnabled } from './music.js';
+import { setMusicScreen, unlockMusic, setMusicEnabled, tryAutoplayMusic } from './music.js';
 import { confetti } from './effects.js';
 import * as game from './game.js';
 
@@ -311,6 +311,7 @@ function toast(message) {
 document.body.dataset.current = 'menu';
 setMusicEnabled(isEnabled());
 setMusicScreen('menu');
+tryAutoplayMusic();
 focusMenu();
 // Con la portada ya pintada, se adelantan los demás fondos para que no parpadeen.
 window.addEventListener('load', () => setTimeout(() => {
