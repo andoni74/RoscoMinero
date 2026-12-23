@@ -67,6 +67,7 @@ export async function begin() {
   const mine = ++session;
   const alive = () => mine === session;
   phase = 'counting';
+  startGameMusic();
   ring.toggle('is-hidden', false);
   ring.toggle('is-entering', true);
   for (const step of ['3', '2', '1', '¡A picar!']) {
@@ -81,7 +82,6 @@ export async function begin() {
   ring.toggle('is-counting', false);
   phase = 'playing';
   deadline = Date.now() + MATCH_SECONDS * 1000;
-  startGameMusic();
   lastSecond = MATCH_SECONDS;
   clockTimer = setInterval(updateClock, 200);
   showQuestion();
